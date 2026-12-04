@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.4 — presentation layer: Three.js rendering,
+// Windward Ledger v0.2.5 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
@@ -201,6 +201,7 @@ let dprCap = 2;
 let boatGroup = null;
 let sailMesh = null;
 let headingArrow = null;
+let cellHighlight = null;
 let waterMesh = null;
 let waterTexture = null;
 let portMeshes = []; // {x,z,index,lampMat,ring}
@@ -324,6 +325,14 @@ function makeWaterTexture() {
     const marginX = w * (1.75 / 15.5); const marginY = h * (1.25 / 11.5);
     const cw = w / 15.5;
     const ch = h / 11.5;
+    // Faint checker shading so adjacent squares read apart when counting
+    // cells from a tilted, scaled view (v0.2.5 M2 playtest fix).
+    for (let z = 0; z < GRID_D; z++) {
+      for (let x = 0; x < GRID_W; x++) {
+        g.fillStyle = (x + z) % 2 === 0 ? 'rgba(244,232,200,0.045)' : 'rgba(10,26,34,0.045)';
+        g.fillRect(marginX + x * cw, marginY + z * ch, cw, ch);
+      }
+    }
     g.strokeStyle = 'rgba(232,217,176,0.45)';
     g.lineWidth = 1.4;
     for (let i = 0; i <= GRID_W; i++) {
@@ -335,6 +344,26 @@ function makeWaterTexture() {
     g.strokeStyle = 'rgba(232,217,176,0.7)';
     g.lineWidth = 3;
     g.strokeRect(marginX, marginY, w - marginX * 2, h - marginY * 2);
+    // Engraved chart coordinates (v0.2.5 M2 playtest fix): columns A–L
+    // west→east along the north/south edges, rows 1–9 north→south along
+    // the west/east edges, so any cell can be named exactly ("F9")
+    // instead of counted from a screenshot. Canvas top = north (row 1).
+    g.fillStyle = 'rgba(232,217,176,0.88)';
+    g.font = 'bold 20px Georgia, "Times New Roman", serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (let x = 0; x < GRID_W; x++) {
+      const letter = String.fromCharCode(65 + x);
+      const cxp = marginX + (x + 0.5) * cw;
+      g.fillText(letter, cxp, marginY - 22);
+      g.fillText(letter, cxp, h - marginY + 22);
+    }
+    for (let z = 0; z < GRID_D; z++) {
+      const num = String(z + 1);
+      const czp = marginY + (z + 0.5) * ch;
+      g.fillText(num, marginX - 24, czp);
+      g.fillText(num, w - marginX + 24, czp);
+    }
     // Compass rose watermark, south-west corner of the chart.
     const cx = marginX + cw * 1.1; const cy = h - marginY - ch * 0.9;
     g.save(); g.translate(cx, cy);
@@ -470,6 +499,38 @@ function makeBoat() {
   pennant.position.set(0.19, 1.48, 0.08);
   group.add(pennant);
   return group;
+}
+// Cell-square highlight: a flat 1×1 parchment-amber square marking the
+// boat's exact chart cell (v0.2.5 M2 playtest fix). It lives OUTSIDE the
+// rotating boat group so it always stays aligned to the grid squares —
+// on diagonal headings a child of the boat would turn diamond and stop
+// naming the cell. Positioned from the sim cell every frame.
+function makeCellHighlight() {
+  const tex = canvasTexture(128, 128, (g, w, h) => {
+    g.fillStyle = 'rgba(255,196,107,0.20)';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,196,107,0.95)';
+    g.lineWidth = 9;
+    g.strokeRect(4.5, 4.5, w - 9, h - 9);
+    g.strokeStyle = 'rgba(42,33,24,0.55)';
+    g.lineWidth = 2;
+    g.strokeRect(10, 10, w - 20, h - 20);
+  });
+  const mesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }),
+  );
+  mesh.rotation.x = -Math.PI / 2;
+  // Above dock-top height (~0.16) so the square still reads on port
+  // cells, where a water-level square would hide inside the dock box.
+  mesh.position.y = 0.19;
+  mesh.renderOrder = 2;
+  return mesh;
+}
+// Chart coordinate name for a cell: columns A–L (west→east), rows 1–9
+// (north→south). Matches the engraved labels on the chart edges.
+function cellName(x, z) {
+  return String.fromCharCode(65 + x) + String(z + 1);
 }
 function makeIsland(x, z, seed) {
   const rng = mulberry32(seed);
@@ -609,6 +670,8 @@ function buildVoyageScene(voyage) {
       }
     }
   }
+  cellHighlight = makeCellHighlight();
+  sceneGroup.add(cellHighlight);
   boatGroup = makeBoat();
   sceneGroup.add(boatGroup);
   scene.add(sceneGroup);
@@ -754,6 +817,8 @@ function feelInfo() {
     fxCounts: { ...state.fxCounts },
     ripplesSpawned: state.ripplesSpawned,
     headingArrowVisible: !!(headingArrow && headingArrow.visible),
+    cellHighlightVisible: !!(cellHighlight && cellHighlight.visible),
+    positionCell: sim ? cellName(sim.x, sim.z) : '',
     sailFill: sailMesh ? sailMesh.scale.x : 0,
     pointOfSail: sim ? pointOfSail(sim.heading, sim.windDir) : 'running',
     portsVisible: portMeshes.length,
@@ -811,6 +876,15 @@ function syncBoatVisual(t, snap = false) {
   if (cellRing) {
     const s = 1 + Math.sin(t * 3) * 0.06;
     cellRing.scale.set(s, s, 1);
+  }
+  // Cell-square highlight tracks the LOGICAL cell (sim.x/sim.z), not the
+  // tweened boat position, so during a sail it already names the square
+  // the boat is sailing into — exact cell reading at all times.
+  if (cellHighlight) {
+    cellHighlight.position.x = wx(sim.x);
+    cellHighlight.position.z = wz(sim.z);
+    cellHighlight.visible = true;
+    cellHighlight.material.opacity = 0.88 + Math.sin(t * 3) * 0.12;
   }
   for (const p of portMeshes) {
     const made = sim.delivered.has(p.index);
@@ -900,6 +974,8 @@ function updateHud() {
   pointEl.textContent = POINT_NAMES[point] || point;
   pointEl.classList.toggle('in-irons', point === 'in-irons');
   $('wind-heading').textContent = `Heading ${WIND_NAMES[sim.heading] || sim.heading}`;
+  const posEl = $('wind-pos');
+  if (posEl) posEl.textContent = `Cell ${cellName(sim.x, sim.z)}`;
   $('wind-denial').textContent = state.lastDenied && state.lastDenied !== 'none' ? (DENIAL_TEXT[state.lastDenied] || '') : '';
   $('chart-hint').textContent = sim.voyage.hint;
   $('btn-sail').classList.toggle('in-irons', point === 'in-irons');

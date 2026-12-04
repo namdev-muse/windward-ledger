@@ -218,6 +218,7 @@ body.reduce-flashing .sail-btn.ready { animation: none; }
 .wind-point { font-size: 0.8em; color: var(--sea); font-style: italic; }
 .wind-point.in-irons { color: var(--danger); font-weight: 700; font-style: normal; }
 .wind-heading { font-size: 0.78em; letter-spacing: 0.06em; }
+.wind-pos { font-size: 0.82em; font-weight: 700; letter-spacing: 0.1em; color: var(--sea); border: 1.5px solid var(--rope); border-radius: 2px; padding: 1px 8px; background: var(--parchment-bright); }
 .wind-denial { font-size: 0.74em; color: var(--danger); font-weight: 700; min-height: 1em; }
 .chart-row { display: flex; gap: 8px; }
 .locked-slot {

@@ -2,7 +2,7 @@
 
 A 3D tacking-and-trading voyage puzzle built with Three.js, set on a parchment-chart sea of bleached canvas, tarred oak and sea-glass green. Tap **TACK ◀ / TACK ▶** to turn the bow in discrete 45° steps (8 headings), tap **SAIL** to move one cell on your heading, and make every delivery before your turns run out. The wind blows one way all voyage — sail exactly against it and you sit **in irons**. Reading the wind is the skill.
 
-**Status: v0.2.4 — M2 voyage craft, live.** 12 hand-crafted voyages with solver-certified pars in a strictly increasing difficulty curve (7 → 25 turns), a deterministic sailing sim, the in-irons wind rule, reef/island/edge denials that always name their reason, and two depth systems **seeded but locked**: a cargo trade economy (port buy/sell prices, hold weight capacity, ledger gold) and weather (veering wind schedule + storm push) — both defined and unit-tested in `physics.js`, shown as locked "?" slots on the chart panel, and landed properly in M4. Plus: a live animated menu (demo boat sailing behind the panels), a custom parchment chart UI kit with a wind compass, Web Audio synth (sail flap, water, delivery bell, denied thud) with generative music, feedback bundles per event, accessibility toggles and an FPS guard.
+**Status: v0.2.5 — M2 voyage craft, live.** 12 hand-crafted voyages with solver-certified pars in a strictly increasing difficulty curve (7 → 25 turns), a deterministic sailing sim, the in-irons wind rule, reef/island/edge denials that always name their reason, and two depth systems **seeded but locked**: a cargo trade economy (port buy/sell prices, hold weight capacity, ledger gold) and weather (veering wind schedule + storm push) — both defined and unit-tested in `physics.js`, shown as locked "?" slots on the chart panel, and landed properly in M4. Plus: a live animated menu (demo boat sailing behind the panels), a custom parchment chart UI kit with a wind compass, Web Audio synth (sail flap, water, delivery bell, denied thud) with generative music, feedback bundles per event, accessibility toggles and an FPS guard. The chart itself is lettered **A–L** (west→east) and numbered **1–9** (north→south) on its edges, with an amber cell-square under the boat and a **Cell** readout on the chart panel, so any square can be named exactly.
 
 ![Menu](docs/screenshots/menu-1280x720.png)
 ![Gameplay](docs/screenshots/gameplay-1280x720.png)
@@ -32,7 +32,7 @@ A 3D tacking-and-trading voyage puzzle built with Three.js, set on a parchment-c
 | 9 | Long Beat | 3 | 25 | 21 | South-west | NE is in irons; the long beat to the far corner decides it |
 | 10 | Four Harbours | 4 | 26 | 22 | West | Every east leg is a beat; plan the harbour order first |
 | 11 | Ledger Run | 5 | 27 | 23 | North-west | SE is in irons; five ports around two islands |
-| 12 | Grand Ledger | 5 | 30 | 26 | South | The grand tour — reef teeth on every leg, north legs are beats |
+| 12 | Grand Ledger | 5 | 29 | 25 | South | The grand tour — four corner ports + mid-chart harbour from the southern home dock; north legs are beats |
 
 Pars are certified by a 0-1 BFS solver over (x, z, heading, deliveredMask) — tack edges cost 0 turns, sail edges cost 1 — and replayed through the public `tack`/`sail` inputs in the bot harness. Budgets sit at par+3/par+4 so random tack/sail play cannot flail into a win (verified 0/50 random wins on all 12 voyages; straight-line never-tack play fails all 12). A pure straight-line teaching voyage was tried first and **rejected**: with free tacks, random drift cleared it 3/50 — so Voyage 1 keeps two downwind ports that still teach the verb but cannot be stumbled through. Every port carries buy/sell prices for grain, timber and spice (the M4 trading seed), and reef gates / upwind legs plant the routes that veering winds and storm timing will later reward.
 
@@ -66,7 +66,7 @@ npm test            # smoke + bot gates
 npm run smoke       # sim rules: tack/sail, in-irons, reef/island/edge
                     # denials, deliveries, budget fail, score/rank/save,
                     # par certification, seeded cargo economy + weather
-                    # (veer/storm/overload), feedback bundles, version 0.2.4
+                    # (veer/storm/overload), feedback bundles, version 0.2.5
 npm run bot         # anti-slop gates: solver clears all 12 in par via
                     # public tack/sail; random tack/sail 0/50; straight-
                     # line (never tack) fails all 12; no-input never clears
@@ -82,7 +82,7 @@ npm run serve         # local server on port 8953
 - `?voyage=N` jumps straight into voyage N; `?unlock=1` unlocks all voyages; `?seed=N` fixes the run seed.
 - `window.__ledger` exposes `version`, `state`, `voyages()`, `solution(n)`, `startVoyage(n)`, `tack(dir)`, `sail()`, `restart()`, `info()`, `feel()`, `audio()`, `fps()`, `cellScreen(x,z)` for tests and playtests.
 
-## Known issues (v0.2.4, M2)
+## Known issues (v0.2.5, M2)
 
 - **M2 is voyage craft only.** Feel/juice polish is M3, cargo trading + veering/storm weather are M4, the PEAK presentation pass is M5.
 - **Cargo + weather are locked.** The economy and weather rules are sim-tested seeds only; M4 unlocks trading and veering-wind voyages. The chart panel shows them as "?" slots that name their lock when tapped.
