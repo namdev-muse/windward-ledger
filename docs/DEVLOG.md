@@ -1,6 +1,6 @@
 # Windward Ledger — Devlog
 
-## v0.2.0 — M2 voyage craft (2026-12-04)
+## v0.2.1 — M2 voyage craft (2026-12-04)
 
 Twelve voyages, one difficulty curve. M2 expands the chart from 3 voyages to **12 hand-crafted voyages** with solver-certified pars in a strictly increasing sequence — 7, 9, 11, 14, 17, 18, 19, 20, 21, 22, 23, 26 turns — so each voyage is provably a longer sail than the last, with no cliff (largest step +3). Every voyage has its own identity: layout, port count (1 → 5), wind (all eight compass directions appear), and the sailing problem it teaches — downwind run, upwind beat, reef slalom, iron-wind beat, reef-wall gaps, crosswind island work, quartering sea, long beat, harbour-order planning, and the five-port Grand Ledger finale.
 
@@ -9,6 +9,8 @@ Twelve voyages, one difficulty curve. M2 expands the chart from 3 voyages to **1
 **M4 seeds planted:** every port on all 12 voyages carries buy/sell prices for grain, timber and spice with real spreads (buy-low/sell-high routes exist on every chart); reef gates and upwind legs mark the routes that veering winds and storm timing will later reward. Trading and weather stay locked behind the "?" chart slots until M4.
 
 **Tests:** smoke 255/255 (incl. new gates: pars strictly increase, no voyage starts in irons); bot all gates on all 12 (solver clears at par via public tack/sail; random 0/50 everywhere; straight-line fails everywhere; no-input never clears). Headless render check + size sweep + live FUN playtest results in the milestone log.
+
+**v0.2.1 readability fix:** the live FUN playtest cleared Voyages 1 and 7 (GO) but Voyage 12 was NO-GO — fighting the visuals, not the wind (off-by-one rows, sail edge-on on N/S headings, hint gone after ~10s). Fixes: brighter pulsing cell ring, stronger chart grid, lamp-amber mast pennant so the boat reads on every heading, taller heading arrow, persistent CHART NOTE hint on the chart panel, backdrop islands grounded. Re-playtest of Voyage 12 follows.
 
 **Next:** M3 — feel & juice (full feedback tier per event, HUD readout, music lift).
 
