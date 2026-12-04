@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.4 — headless browser render check.
+// Windward Ledger v0.2.5 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE 3D demo (a solver route sails
@@ -140,7 +140,7 @@ try {
   const page = await newPage(context, 'menu');
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => window.__ledger, null, { timeout: 30000 });
-  check('hook version is 0.2.4', await page.evaluate(() => window.__ledger.version === '0.2.4'),
+  check('hook version is 0.2.5', await page.evaluate(() => window.__ledger.version === '0.2.5'),
     await page.evaluate(() => window.__ledger.version));
   await page.waitForTimeout(1500);
   const menuText = await page.evaluate(() => document.body.innerText);
@@ -209,6 +209,12 @@ try {
   check('music loop runs after Play (audio live, scheduler on)', audio.hasAudio && audio.musicOn && audio.musicPlaying, JSON.stringify(audio));
   check('heading arrow is visible while sailing', await page.evaluate(() => window.__ledger.feel().headingArrowVisible === true),
     await page.evaluate(() => JSON.stringify(window.__ledger.feel())));
+  check('cell-square highlight is visible while sailing (exact cell reading)', await page.evaluate(() => window.__ledger.feel().cellHighlightVisible === true),
+    await page.evaluate(() => JSON.stringify(window.__ledger.feel())));
+  check('chart panel names the boat cell (home B5 on voyage 1)', await page.evaluate(() =>
+    window.__ledger.feel().positionCell === 'B5' &&
+    document.getElementById('wind-pos').textContent.includes('B5')),
+    await page.evaluate(() => window.__ledger.feel().positionCell + ' / ' + document.getElementById('wind-pos').textContent));
 
   // Denied by real buttons: tack E -> SE -> S -> SW -> W (into the wind), then SAIL.
   for (let i = 0; i < 4; i++) { await page.click('#btn-tack-right'); await page.waitForTimeout(120); }
@@ -243,6 +249,10 @@ try {
     const i = window.__ledger.info();
     return i.lastDenied === 'none' && document.getElementById('wind-denial').textContent === '' && i.turnsUsed === 2;
   }), await page.evaluate(() => window.__ledger.info().lastDenied + ' / ' + document.getElementById('wind-denial').textContent));
+  check('cell readout tracks the sail (NW from B5 lands on A4)', await page.evaluate(() =>
+    window.__ledger.feel().positionCell === 'A4' &&
+    document.getElementById('wind-pos').textContent.includes('A4')),
+    await page.evaluate(() => window.__ledger.feel().positionCell + ' / ' + document.getElementById('wind-pos').textContent));
   // Locked slot names its lock too.
   await page.click('#slot-cargo');
   await page.waitForTimeout(150);

@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.4 — size sweep screenshots.
+// Windward Ledger v0.2.5 — size sweep screenshots.
 // Serves the game dir over local HTTP and captures the menu + gameplay
 // at 1280x720, 2560x1080 and 1080x2340 (portrait), plus voyage-2,
 // voyage-3 (late-game) framing and a fail-state (in irons) shot. Inspect
@@ -156,6 +156,23 @@ try {
     await page.waitForTimeout(900);
     await page.screenshot({ path: path.join(SHOTS_DIR, 'voyage3-1280x720.png'), timeout: 120000 });
     console.log('screenshots: voyage3-1280x720.png saved');
+    await context.close();
+  }
+  // Voyage-12 framing shot (Grand Ledger — late-game cell-reading evidence:
+  // coordinate labels + cell-square highlight under the boat).
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, timezoneId: 'Asia/Bangkok', hasTouch: true });
+    const page = await context.newPage();
+    page.on('console', (msg) => { if (msg.type() === 'error') errors.push('voyage12 console: ' + msg.text()); });
+    page.on('pageerror', (err) => errors.push('voyage12 pageerror: ' + String(err)));
+    await routeThree(page, cached);
+    await page.goto(`http://127.0.0.1:${port}/?voyage=12&unlock=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForFunction(() => window.__ledger && window.__ledger.state.phase === 'playing', null, { timeout: 30000 });
+    await page.evaluate(() => window.__ledger.autopilot(true));
+    await page.waitForFunction(() => window.__ledger.info().animating === true, null, { timeout: 60000 }).catch(() => {});
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: path.join(SHOTS_DIR, 'voyage12-1280x720.png'), timeout: 120000 });
+    console.log('screenshots: voyage12-1280x720.png saved');
     await context.close();
   }
   // Fail-state shot: sailing into the wind sits in irons with the named toast.
