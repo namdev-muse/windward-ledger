@@ -217,6 +217,8 @@ body.reduce-flashing .sail-btn.ready { animation: none; }
 .wind-name { font-weight: 700; letter-spacing: 0.08em; }
 .wind-point { font-size: 0.8em; color: var(--sea); font-style: italic; }
 .wind-point.in-irons { color: var(--danger); font-weight: 700; font-style: normal; }
+.wind-heading { font-size: 0.78em; letter-spacing: 0.06em; }
+.wind-denial { font-size: 0.74em; color: var(--danger); font-weight: 700; min-height: 1em; }
 .chart-row { display: flex; gap: 8px; }
 .locked-slot {
   font-family: var(--serif); font-size: 1.15em; font-weight: 700; cursor: pointer;

@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.0 — pure simulation core (no DOM, no Three.js).
+// Windward Ledger v0.1.1 — pure simulation core (no DOM, no Three.js).
 //
 // A 3D tacking-and-trading voyage puzzle: a small sailing boat on a
 // 12x9 sea of open water, reefs, islands, a home port and delivery
@@ -45,7 +45,7 @@
 // N, NE, E, SE, S, SW, W, NW. Wind direction uses the same names
 // and means "blowing toward" that heading.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 
 // ---------------------------------------------------------------- helpers
 export function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -225,9 +225,9 @@ export const VOYAGES = [
     grid: [
       '............',
       '..........D.',
-      '...r..r..r..',
+      '...r..r.....',
       '..r..r..r...',
-      '...r..#..r..',
+      '...r..#.....',
       '....r..r....',
       '..r..r..r...',
       '.H..........',

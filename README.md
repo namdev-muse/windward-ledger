@@ -2,7 +2,7 @@
 
 A 3D tacking-and-trading voyage puzzle built with Three.js, set on a parchment-chart sea of bleached canvas, tarred oak and sea-glass green. Tap **TACK ◀ / TACK ▶** to turn the bow in discrete 45° steps (8 headings), tap **SAIL** to move one cell on your heading, and make every delivery before your turns run out. The wind blows one way all voyage — sail exactly against it and you sit **in irons**. Reading the wind is the skill.
 
-**Status: v0.1.0 — M1 core, local build (not yet deployed).** 3 hand-crafted voyages with solver-certified pars (13 / 9 / 11 turns), a deterministic sailing sim, the in-irons wind rule, reef/island/edge denials that always name their reason, and two depth systems **seeded but locked**: a cargo trade economy (port buy/sell prices, hold weight capacity, ledger gold) and weather (veering wind schedule + storm push) — both defined and unit-tested in `physics.js`, shown as locked "?" slots on the chart panel, and landed properly in M4. Plus: a live animated menu (demo boat sailing behind the panels), a custom parchment chart UI kit with a wind compass, Web Audio synth (sail flap, water, delivery bell, denied thud) with generative music, feedback bundles per event, accessibility toggles and an FPS guard.
+**Status: v0.1.1 — M1 core, local build (not yet deployed).** 3 hand-crafted voyages with solver-certified pars (13 / 9 / 11 turns), a deterministic sailing sim, the in-irons wind rule, reef/island/edge denials that always name their reason, and two depth systems **seeded but locked**: a cargo trade economy (port buy/sell prices, hold weight capacity, ledger gold) and weather (veering wind schedule + storm push) — both defined and unit-tested in `physics.js`, shown as locked "?" slots on the chart panel, and landed properly in M4. Plus: a live animated menu (demo boat sailing behind the panels), a custom parchment chart UI kit with a wind compass, Web Audio synth (sail flap, water, delivery bell, denied thud) with generative music, feedback bundles per event, accessibility toggles and an FPS guard.
 
 ![Menu](docs/screenshots/menu-1280x720.png)
 ![Gameplay](docs/screenshots/gameplay-1280x720.png)
@@ -57,7 +57,7 @@ npm test            # smoke + bot gates
 npm run smoke       # sim rules: tack/sail, in-irons, reef/island/edge
                     # denials, deliveries, budget fail, score/rank/save,
                     # par certification, seeded cargo economy + weather
-                    # (veer/storm/overload), feedback bundles, version 0.1.0
+                    # (veer/storm/overload), feedback bundles, version 0.1.1
 npm run bot         # anti-slop gates: solver clears all 3 in par via
                     # public tack/sail; random tack/sail 0/50; straight-
                     # line (never tack) fails all 3; no-input never clears
@@ -73,7 +73,7 @@ npm run serve         # local server on port 8953
 - `?voyage=N` jumps straight into voyage N; `?unlock=1` unlocks all voyages; `?seed=N` fixes the run seed.
 - `window.__ledger` exposes `version`, `state`, `voyages()`, `solution(n)`, `startVoyage(n)`, `tack(dir)`, `sail()`, `restart()`, `info()`, `feel()`, `audio()`, `fps()`, `cellScreen(x,z)` for tests and playtests.
 
-## Known issues (v0.1.0, M1)
+## Known issues (v0.1.1, M1)
 
 - **Not yet deployed.** This is the local M1 core build; the GitHub repo, Pages site and live FUN playtest land with the first milestone run of the sprint.
 - **Cargo + weather are locked.** The economy and weather rules are sim-tested seeds only; M4 unlocks trading and veering-wind voyages. The chart panel shows them as "?" slots that name their lock when tapped.

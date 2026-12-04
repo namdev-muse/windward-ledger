@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.0 — presentation layer: Three.js rendering,
+// Windward Ledger v0.1.1 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
@@ -430,14 +430,22 @@ function makeBoat() {
   group.add(lantern);
   // Heading arrow: shows current heading only (never a route).
   headingArrow = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.05, 0.55), MATS.arrow);
-  shaft.position.z = 1.05;
-  const head = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.34, 4), MATS.arrow);
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.6), MATS.arrow);
+  shaft.position.z = 1.1;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), MATS.arrow);
   head.rotation.x = Math.PI / 2;
-  head.position.z = 1.48;
+  head.position.z = 1.58;
   headingArrow.add(shaft, head);
-  headingArrow.position.y = 0.1;
+  headingArrow.position.y = 0.12;
   group.add(headingArrow);
+  // Cell ring: marks the boat's current chart cell (feedback, not a route).
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.42, 0.5, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf2e3b8, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.y = 0.06;
+  group.add(ring);
   return group;
 }
 function makeIsland(x, z, seed) {
@@ -856,6 +864,8 @@ function updateHud() {
   const pointEl = $('wind-point');
   pointEl.textContent = POINT_NAMES[point] || point;
   pointEl.classList.toggle('in-irons', point === 'in-irons');
+  $('wind-heading').textContent = `Heading ${WIND_NAMES[sim.heading] || sim.heading}`;
+  $('wind-denial').textContent = state.lastDenied && state.lastDenied !== 'none' ? (DENIAL_TEXT[state.lastDenied] || '') : '';
   $('btn-sail').classList.toggle('in-irons', point === 'in-irons');
   $('btn-sail').classList.toggle('ready', sim.phase === 'sailing' && point !== 'in-irons');
 }
@@ -918,7 +928,7 @@ function doTack(dir) {
   const out = simTack(sim, dir);
   if (out === 'ok') {
     state.lastDenied = 'none';
-    startAnim('tack', before, snapshot(sim), 0.28);
+    startAnim('tack', before, snapshot(sim), 0.18);
     feedback('tack', { x: wx(sim.x), y: 0.5, z: wz(sim.z) });
   } else {
     state.lastDenied = out;
@@ -952,7 +962,7 @@ function doSail() {
     state.lastDenied = out;
     startAnim('denied', before, snapshot(sim), 0.3);
     feedback('denied', { x: wx(sim.x), y: 0.4, z: wz(sim.z) });
-    toast(DENIAL_TEXT[out] || out);
+    toast(DENIAL_TEXT[out] || out, 3.2);
   }
   sim.events.length = 0;
   updateHud();
