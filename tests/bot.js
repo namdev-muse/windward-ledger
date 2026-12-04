@@ -1,15 +1,15 @@
-// Windward Ledger v0.1.1 — bot harness (anti-slop gates).
+// Windward Ledger v0.2.0 — bot harness (anti-slop gates).
 // Run: node tests/bot.js
 //
 // Gates:
-//  - Solver (0-1 BFS over x/z/heading/deliveredMask) clears all 3
+//  - Solver (0-1 BFS over x/z/heading/deliveredMask) clears all 12
 //    voyages in exactly par turns, replayed through the public
 //    tack/sail inputs — reading the wind is provably the skill.
 //  - Random tack/sail bot (flails: random tacks and sails until the
 //    budget is spent, 50 seeds per voyage) clears 0/50 on every
 //    voyage: flailing is not sailing. Budgets sit at par+3/par+4.
 //  - Straight-line bot (never tacks, sails the start heading until
-//    the voyage ends) FAILS all 3 voyages: voyage 1's two ports sit
+//    the voyage ends) FAILS all 12 voyages: voyage 1's two ports sit
 //    off the start row (tacks required — a pure straight teaching
 //    line was provably fluke-winnable by random drift, 3/50, so the
 //    teaching run keeps two downwind ports instead), voyage 2 needs

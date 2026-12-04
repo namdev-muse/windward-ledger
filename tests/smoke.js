@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.1 — smoke tests for the pure sim (physics.js).
+// Windward Ledger v0.2.0 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, GRID_W, GRID_D, CELL, HEADINGS, HEADING_VEC,
@@ -21,9 +21,9 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Windward Ledger ' + VERSION);
-check('version is 0.1.1', VERSION === '0.1.1', VERSION);
-check('3 voyages defined (M1)', VOYAGES.length === 3);
-check('voyage ids run 1..3 in order', VOYAGES.every((v, i) => v.id === i + 1),
+check('version is 0.2.0', VERSION === '0.2.0', VERSION);
+check('12 voyages defined (M2)', VOYAGES.length === 12);
+check('voyage ids run 1..12 in order', VOYAGES.every((v, i) => v.id === i + 1),
   VOYAGES.map((v) => v.id).join(','));
 check('voyage names are distinct', new Set(VOYAGES.map((v) => v.name)).size === VOYAGES.length);
 check('grid is 12x9', GRID_W === 12 && GRID_D === 9);
@@ -42,6 +42,12 @@ check('voyage 2 delivery lies upwind (west of home, wind toward E)',
 check('parScore = clear + deliveries + unused-turn bonus at par',
   VOYAGES.every((v) => v.parScore === SCORE.clear + v.deliveries.length * SCORE.delivery + (v.budget - v.par) * SCORE.turnBonus),
   VOYAGES.map((v) => v.parScore).join(','));
+check('solver pars strictly increase across the 12 voyages (M2 difficulty curve)',
+  VOYAGES.every((v, i) => i === 0 || v.par > VOYAGES[i - 1].par),
+  VOYAGES.map((v) => v.par).join(','));
+check('no voyage starts in irons (first sail always works)',
+  VOYAGES.every((v) => !isInIrons(v.startHeading, v.windDir)),
+  VOYAGES.map((v) => `${v.startHeading}/${v.windDir}`).join(' '));
 
 for (const v of VOYAGES) {
   check(`voyage ${v.id} ${v.name}: grid rows are ${GRID_D} x ${GRID_W}`,
@@ -70,7 +76,7 @@ for (const v of VOYAGES) {
   check(`voyage ${v.id}: solver route fits the budget`, sol.turns <= v.budget);
   check(`voyage ${v.id}: markets cover home + every delivery port (M4 seed)`,
     !!marketAt(v, v.home.x, v.home.z) && v.deliveries.every((d) => !!marketAt(v, d.x, d.z)));
-  check(`voyage ${v.id}: fixed wind schedule, no storms in M1`,
+  check(`voyage ${v.id}: fixed wind schedule, no storms yet (M4 lands veering/storms)`,
     v.weather.schedule.length === 1 && v.weather.storms.length === 0 &&
     windAtTurn(v, 0) === v.windDir && windAtTurn(v, 99) === v.windDir && !isStormTurn(v, 3));
 }
@@ -207,10 +213,10 @@ check('in irons only exactly opposite the wind',
     s.score = score;
     return s;
   };
-  check('rank S needs par turns + par score', rankFor(mk(13, 2300)) === 'S');
-  check('rank A at par+2 turns', rankFor(mk(15, 2300)) === 'A');
-  check('rank B beyond par+2 turns', rankFor(mk(16, 2300)) === 'B');
-  check('rank A (not S) at par turns but under par score', rankFor(mk(13, 1000)) === 'A');
+  check('rank S needs par turns + par score', rankFor(mk(7, 2300)) === 'S');
+  check('rank A at par+2 turns', rankFor(mk(9, 2300)) === 'A');
+  check('rank B beyond par+2 turns', rankFor(mk(10, 2300)) === 'B');
+  check('rank A (not S) at par turns but under par score', rankFor(mk(7, 1000)) === 'A');
 }
 {
   // Clock runs only while sailing.
@@ -249,7 +255,7 @@ check('in irons only exactly opposite the wind',
   check('save round-trips through JSON', rt.best[1].score === 1800 && rt.unlocked === 2 && rt.best[1].rank === 'S');
   check('parseSave survives garbage', parseSave('not json').unlocked === 1);
   check('parseSave tolerates a missing settings block', parseSave('{"unlocked":2}').settings.volume === 60);
-  check('parseSave clamps unlocked to the voyage count', parseSave('{"unlocked":99}').unlocked === 3);
+  check('parseSave clamps unlocked to the voyage count', parseSave('{"unlocked":99}').unlocked === 12);
   check('parseSave migrates a save without gold (M4 seed)', parseSave('{"unlocked":2}').gold === 0);
 }
 
@@ -284,7 +290,7 @@ check('in irons only exactly opposite the wind',
   check('M4 seed: trading away from a port is denied by name (noport)', buyCargo(sim, 'grain') === 'noport');
   // Arbitrage exists: grain bought at home (4) sells higher at the north port (6).
   const homePrice = marketAt(VOYAGES[0], 1, 4).grain;
-  const farPrice = marketAt(VOYAGES[0], 10, 2).grain;
+  const farPrice = marketAt(VOYAGES[0], 5, 3).grain;
   check('M4 seed: a buy-low/sell-high route exists (grain 4 -> 6)',
     homePrice.buy < farPrice.sell, `${homePrice.buy} -> ${farPrice.sell}`);
   // Overload rule: weight over capacity cannot sail (test-forced cargo).

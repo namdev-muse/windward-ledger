@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.1 — headless browser render check.
+// Windward Ledger v0.2.0 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE 3D demo (a solver route sails
@@ -140,7 +140,7 @@ try {
   const page = await newPage(context, 'menu');
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => window.__ledger, null, { timeout: 30000 });
-  check('hook version is 0.1.1', await page.evaluate(() => window.__ledger.version === '0.1.1'),
+  check('hook version is 0.2.0', await page.evaluate(() => window.__ledger.version === '0.2.0'),
     await page.evaluate(() => window.__ledger.version));
   await page.waitForTimeout(1500);
   const menuText = await page.evaluate(() => document.body.innerText);
@@ -156,11 +156,11 @@ try {
     await page.evaluate(() => document.getElementById('btn-play').textContent + ' / ' + document.getElementById('menu-hint').textContent));
   check('no version text on the player-facing menu', !/v0\.\d+\.\d+|0\.\d+\.\d+/.test(menuText), menuText.slice(0, 200));
   check('no engine text on the player-facing menu', !/three\.js|canvas 2d|webgl/i.test(menuText));
-  check('menu lists 3 voyages', await page.evaluate(() => window.__ledger.voyages().length === 3));
-  check('voyage pars are 13,9,11 with budgets par+3/par+4', await page.evaluate(() => {
+  check('menu lists 12 voyages', await page.evaluate(() => window.__ledger.voyages().length === 12));
+  check('voyage pars strictly increase 7..26 with budgets par+3/par+4', await page.evaluate(() => {
     const vs = window.__ledger.voyages();
-    return vs.map((v) => v.par).join(',') === '13,9,11' &&
-      vs.map((v) => v.budget - v.par).join(',') === '3,3,4';
+    return vs.map((v) => v.par).join(',') === '7,9,11,14,17,18,19,20,21,22,23,26' &&
+      vs.map((v) => v.budget - v.par).join(',') === '3,3,4,4,4,4,4,4,4,4,4,4';
   }), await page.evaluate(() => JSON.stringify(window.__ledger.voyages().map((v) => [v.par, v.budget]))));
   const demo1 = await page.evaluate(() => window.__ledger.info());
   check('live demo exists behind the menu', demo1.phase === 'menu', JSON.stringify(demo1));
@@ -174,8 +174,8 @@ try {
   // --- voyage select ---------------------------------------------------------
   await page.click('#btn-voyages');
   await page.waitForFunction(() => !document.getElementById('voyages').classList.contains('hidden'), null, { timeout: 5000 });
-  check('voyage select shows 3 voyage cards', await page.evaluate(() => document.querySelectorAll('#voyage-grid .track-card').length === 3));
-  check('voyage 1 unlocked, voyages 2-3 locked on a fresh save', await page.evaluate(() => {
+  check('voyage select shows 12 voyage cards', await page.evaluate(() => document.querySelectorAll('#voyage-grid .track-card').length === 12));
+  check('voyage 1 unlocked, voyages 2-12 locked on a fresh save', await page.evaluate(() => {
     const cards = [...document.querySelectorAll('#voyage-grid .track-card')];
     return !cards[0].disabled && cards.slice(1).every((c) => c.disabled);
   }));
@@ -260,7 +260,7 @@ try {
   const final = await page.evaluate(() => window.__ledger.state.sim);
   check('real-key play clears voyage 1 in the real browser',
     final.phase === 'won' && final.voyage.id === 1, JSON.stringify({ phase: final.phase, score: final.score }));
-  check('clear used exactly par turns', await page.evaluate(() => window.__ledger.info().turnsUsed === 13));
+  check('clear used exactly par turns', await page.evaluate(() => window.__ledger.info().turnsUsed === 7));
   check('complete screen shows the score', await page.evaluate(() => /Score \d/.test(document.getElementById('complete-score').textContent)));
   check('complete screen names the score parts', await page.evaluate(() =>
     /Deliveries \d+ \+ Clear \d+ \+ Turns \d+ = \d+/.test(document.getElementById('complete-parts').textContent)),
@@ -339,8 +339,8 @@ try {
   await pageU.waitForFunction(() => window.__ledger, null, { timeout: 30000 });
   check('?unlock=1 unlocks every voyage card', await pageU.evaluate(() =>
     [...document.querySelectorAll('#voyage-select .track-card')].every((c) => !c.disabled)));
-  check('?unlock=1 shows 3 cards', await pageU.evaluate(() =>
-    document.querySelectorAll('#voyage-select .track-card').length === 3));
+  check('?unlock=1 shows 12 cards', await pageU.evaluate(() =>
+    document.querySelectorAll('#voyage-select .track-card').length === 12));
   await contextU.close();
 
   // --- toggles + FPS guard -------------------------------------------------------
