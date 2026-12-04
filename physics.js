@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.1 — pure simulation core (no DOM, no Three.js).
+// Windward Ledger v0.2.0 — pure simulation core (no DOM, no Three.js).
 //
 // A 3D tacking-and-trading voyage puzzle: a small sailing boat on a
 // 12x9 sea of open water, reefs, islands, a home port and delivery
@@ -45,7 +45,7 @@
 // N, NE, E, SE, S, SW, W, NW. Wind direction uses the same names
 // and means "blowing toward" that heading.
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.2.0';
 
 // ---------------------------------------------------------------- helpers
 export function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -152,10 +152,10 @@ export const VOYAGES = [
   parseVoyage({
     id: 1,
     name: 'First Crossing',
-    hint: 'Wind astern — run east to the two ports: jog north-east to the first, then south to the second. TACK turns the bow 45°; every sail spends one turn.',
+    hint: 'Wind astern — run east: jog north-east to the first port, then south-east to the second. TACK turns the bow 45°; every sail spends one turn.',
     accent: '#3f7d6b',
-    par: 13, // certified by solveVoyage (see tests)
-    budget: 16, // par+3, generous teaching budget
+    par: 7, // certified by solveVoyage (see tests)
+    budget: 10, // par+3, generous teaching budget
     parTime: 150,
     parScore: 2300, // 2x500 deliveries + 1000 clear + 3 unused turns x 100
     windDir: 'E', // blowing toward the east (astern on this run)
@@ -163,17 +163,17 @@ export const VOYAGES = [
     weather: { schedule: [{ turn: 0, windDir: 'E' }], storms: [] },
     markets: {
       '1,4': { grain: { buy: 4, sell: 3 }, timber: { buy: 9, sell: 7 }, spice: { buy: 22, sell: 18 } },
-      '10,2': { grain: { buy: 7, sell: 6 }, timber: { buy: 6, sell: 5 }, spice: { buy: 15, sell: 12 } },
-      '10,6': { grain: { buy: 6, sell: 5 }, timber: { buy: 11, sell: 9 }, spice: { buy: 19, sell: 15 } },
+      '5,3': { grain: { buy: 7, sell: 6 }, timber: { buy: 6, sell: 5 }, spice: { buy: 15, sell: 12 } },
+      '8,5': { grain: { buy: 6, sell: 5 }, timber: { buy: 11, sell: 9 }, spice: { buy: 19, sell: 15 } },
     },
     grid: [
       '............',
       '............',
-      '..........D.',
       '............',
+      '.....D......',
       '.H..........',
+      '........D...',
       '............',
-      '..........D.',
       '............',
       '............',
     ],
@@ -231,6 +231,279 @@ export const VOYAGES = [
       '....r..r....',
       '..r..r..r...',
       '.H..........',
+      '............',
+    ],
+  }),
+  parseVoyage({
+    id: 4,
+    name: 'Iron Wind',
+    hint: 'The wind blows west, so due east is in irons. Beat east in NE and SE tacks to both harbours; mind the mid-chart reef.',
+    accent: '#7a4a2e',
+    par: 14, // certified by solveVoyage (see tests)
+    budget: 18, // par+4
+    parTime: 270,
+    parScore: 2400,
+    windDir: 'W', // blowing toward the west; east is upwind
+    startHeading: 'NE',
+    weather: { schedule: [{ turn: 0, windDir: 'W' }], storms: [] },
+    markets: {
+      '1,4': { grain: { buy: 4, sell: 3 }, timber: { buy: 8, sell: 6 }, spice: { buy: 20, sell: 16 } },
+      '10,2': { grain: { buy: 9, sell: 8 }, timber: { buy: 6, sell: 5 }, spice: { buy: 14, sell: 11 } },
+      '10,6': { grain: { buy: 6, sell: 5 }, timber: { buy: 13, sell: 11 }, spice: { buy: 18, sell: 14 } },
+    },
+    grid: [
+      '............',
+      '............',
+      '..........D.',
+      '............',
+      '.H...r......',
+      '............',
+      '..........D.',
+      '............',
+      '............',
+    ],
+  }),
+  parseVoyage({
+    id: 5,
+    name: 'Southing',
+    hint: 'Wind toward the north — due south is in irons. Tack SE and SW around the reef wall to the two southern ports.',
+    accent: '#2e6b7a',
+    par: 17, // certified by solveVoyage (see tests)
+    budget: 21, // par+4
+    parTime: 300,
+    parScore: 2400,
+    windDir: 'N', // blowing toward the north; south is upwind
+    startHeading: 'SE',
+    weather: { schedule: [{ turn: 0, windDir: 'N' }], storms: [] },
+    markets: {
+      '5,0': { grain: { buy: 5, sell: 4 }, timber: { buy: 11, sell: 9 }, spice: { buy: 17, sell: 13 } },
+      '1,8': { grain: { buy: 3, sell: 2 }, timber: { buy: 7, sell: 6 }, spice: { buy: 25, sell: 20 } },
+      '10,8': { grain: { buy: 8, sell: 7 }, timber: { buy: 5, sell: 4 }, spice: { buy: 15, sell: 12 } },
+    },
+    grid: [
+      '.....H......',
+      '............',
+      '............',
+      '............',
+      '...rr#rr....',
+      '............',
+      '............',
+      '............',
+      '.D........D.',
+    ],
+  }),
+  parseVoyage({
+    id: 6,
+    name: 'Three Lamps',
+    hint: 'A reef wall bars the north with two gaps. Wind toward the south makes due north in irons — thread a gap on NE and NW tacks.',
+    accent: '#5d7a3f',
+    par: 18, // certified by solveVoyage (see tests)
+    budget: 22, // par+4
+    parTime: 330,
+    parScore: 2900,
+    windDir: 'S',
+    startHeading: 'NE',
+    weather: { schedule: [{ turn: 0, windDir: 'S' }], storms: [] },
+    markets: {
+      '5,8': { grain: { buy: 4, sell: 3 }, timber: { buy: 10, sell: 8 }, spice: { buy: 21, sell: 17 } },
+      '1,0': { grain: { buy: 9, sell: 8 }, timber: { buy: 6, sell: 5 }, spice: { buy: 16, sell: 13 } },
+      '5,0': { grain: { buy: 6, sell: 5 }, timber: { buy: 12, sell: 10 }, spice: { buy: 14, sell: 11 } },
+      '10,0': { grain: { buy: 7, sell: 6 }, timber: { buy: 8, sell: 6 }, spice: { buy: 24, sell: 19 } },
+    },
+    grid: [
+      '.D...D....D.',
+      '............',
+      '............',
+      '............',
+      'rr.rrrrrr.rr',
+      '.....#......',
+      '............',
+      '............',
+      '.....H......',
+    ],
+  }),
+  parseVoyage({
+    id: 7,
+    name: 'Crosswind',
+    hint: 'Wind toward the south-east — north-west is in irons. Work west around the island cross; the far ports both want a beat.',
+    accent: '#6b5a8a',
+    par: 19, // certified by solveVoyage (see tests)
+    budget: 23, // par+4
+    parTime: 360,
+    parScore: 2900,
+    windDir: 'SE',
+    startHeading: 'N',
+    weather: { schedule: [{ turn: 0, windDir: 'SE' }], storms: [] },
+    markets: {
+      '11,4': { grain: { buy: 5, sell: 4 }, timber: { buy: 9, sell: 7 }, spice: { buy: 18, sell: 14 } },
+      '1,1': { grain: { buy: 3, sell: 2 }, timber: { buy: 13, sell: 11 }, spice: { buy: 15, sell: 12 } },
+      '1,7': { grain: { buy: 8, sell: 7 }, timber: { buy: 6, sell: 5 }, spice: { buy: 23, sell: 18 } },
+      '10,1': { grain: { buy: 6, sell: 5 }, timber: { buy: 7, sell: 6 }, spice: { buy: 20, sell: 16 } },
+    },
+    grid: [
+      '............',
+      '.D........D.',
+      '............',
+      '.....r......',
+      '....r#r....H',
+      '.....r......',
+      '............',
+      '.D..........',
+      '............',
+    ],
+  }),
+  parseVoyage({
+    id: 8,
+    name: 'Quartering Sea',
+    hint: 'Wind toward the north-east — south-west is in irons. Quarter south on S and W tacks, then run the southern shore.',
+    accent: '#3f6b8a',
+    par: 20, // certified by solveVoyage (see tests)
+    budget: 24, // par+4
+    parTime: 390,
+    parScore: 2900,
+    windDir: 'NE',
+    startHeading: 'S',
+    weather: { schedule: [{ turn: 0, windDir: 'NE' }], storms: [] },
+    markets: {
+      '5,0': { grain: { buy: 4, sell: 3 }, timber: { buy: 12, sell: 10 }, spice: { buy: 16, sell: 13 } },
+      '1,1': { grain: { buy: 7, sell: 6 }, timber: { buy: 5, sell: 4 }, spice: { buy: 22, sell: 18 } },
+      '1,7': { grain: { buy: 9, sell: 8 }, timber: { buy: 8, sell: 6 }, spice: { buy: 14, sell: 11 } },
+      '10,7': { grain: { buy: 3, sell: 2 }, timber: { buy: 10, sell: 8 }, spice: { buy: 19, sell: 15 } },
+    },
+    grid: [
+      '.....H......',
+      '.D..........',
+      '........r...',
+      '....r.......',
+      '.....#......',
+      '......r.....',
+      '...r........',
+      '.D........D.',
+      '............',
+    ],
+  }),
+  parseVoyage({
+    id: 9,
+    name: 'Long Beat',
+    hint: 'Wind toward the south-west — north-east is in irons. The long beat to the far corner decides this voyage; order matters.',
+    accent: '#8a3f4a',
+    par: 21, // certified by solveVoyage (see tests)
+    budget: 25, // par+4
+    parTime: 420,
+    parScore: 2900,
+    windDir: 'SW',
+    startHeading: 'E',
+    weather: { schedule: [{ turn: 0, windDir: 'SW' }], storms: [] },
+    markets: {
+      '1,7': { grain: { buy: 5, sell: 4 }, timber: { buy: 8, sell: 6 }, spice: { buy: 21, sell: 17 } },
+      '1,1': { grain: { buy: 3, sell: 2 }, timber: { buy: 11, sell: 9 }, spice: { buy: 17, sell: 13 } },
+      '10,1': { grain: { buy: 9, sell: 8 }, timber: { buy: 6, sell: 5 }, spice: { buy: 15, sell: 12 } },
+      '10,7': { grain: { buy: 6, sell: 5 }, timber: { buy: 13, sell: 11 }, spice: { buy: 24, sell: 19 } },
+    },
+    grid: [
+      '............',
+      '.D........D.',
+      '.....#......',
+      '...r........',
+      '....r..r....',
+      '........r...',
+      '......#.....',
+      '.H........D.',
+      '............',
+    ],
+  }),
+  parseVoyage({
+    id: 10,
+    name: 'Four Harbours',
+    hint: 'Wind toward the west — every east leg is a beat. Four harbours, one island mid-chart: plan the order before you sail.',
+    accent: '#4a7a5d',
+    par: 22, // certified by solveVoyage (see tests)
+    budget: 26, // par+4
+    parTime: 450,
+    parScore: 3400,
+    windDir: 'W',
+    startHeading: 'NE',
+    weather: { schedule: [{ turn: 0, windDir: 'W' }], storms: [] },
+    markets: {
+      '1,4': { grain: { buy: 4, sell: 3 }, timber: { buy: 10, sell: 8 }, spice: { buy: 19, sell: 15 } },
+      '5,1': { grain: { buy: 8, sell: 7 }, timber: { buy: 5, sell: 4 }, spice: { buy: 16, sell: 13 } },
+      '10,1': { grain: { buy: 6, sell: 5 }, timber: { buy: 12, sell: 10 }, spice: { buy: 14, sell: 11 } },
+      '5,7': { grain: { buy: 9, sell: 8 }, timber: { buy: 7, sell: 6 }, spice: { buy: 22, sell: 18 } },
+      '10,7': { grain: { buy: 3, sell: 2 }, timber: { buy: 9, sell: 7 }, spice: { buy: 18, sell: 14 } },
+    },
+    grid: [
+      '............',
+      '.....D....D.',
+      '..r...r.....',
+      '............',
+      '.H.r.#.r....',
+      '............',
+      '....r...r...',
+      '.....D....D.',
+      '............',
+    ],
+  }),
+  parseVoyage({
+    id: 11,
+    name: 'Ledger Run',
+    hint: 'Wind toward the north-west — south-east is in irons. Five ledger ports around two islands; the corner port punishes a lazy order.',
+    accent: '#7a6b3f',
+    par: 23, // certified by solveVoyage (see tests)
+    budget: 27, // par+4
+    parTime: 480,
+    parScore: 3900,
+    windDir: 'NW',
+    startHeading: 'E',
+    weather: { schedule: [{ turn: 0, windDir: 'NW' }], storms: [] },
+    markets: {
+      '1,1': { grain: { buy: 5, sell: 4 }, timber: { buy: 9, sell: 7 }, spice: { buy: 20, sell: 16 } },
+      '10,1': { grain: { buy: 3, sell: 2 }, timber: { buy: 12, sell: 10 }, spice: { buy: 15, sell: 12 } },
+      '5,4': { grain: { buy: 7, sell: 6 }, timber: { buy: 6, sell: 5 }, spice: { buy: 23, sell: 18 } },
+      '1,7': { grain: { buy: 9, sell: 8 }, timber: { buy: 8, sell: 6 }, spice: { buy: 16, sell: 13 } },
+      '10,7': { grain: { buy: 6, sell: 5 }, timber: { buy: 5, sell: 4 }, spice: { buy: 18, sell: 14 } },
+      '0,8': { grain: { buy: 8, sell: 7 }, timber: { buy: 13, sell: 11 }, spice: { buy: 14, sell: 11 } },
+    },
+    grid: [
+      '............',
+      '.H........D.',
+      '.....r......',
+      '...#....r...',
+      '.....D......',
+      '..r....#....',
+      '.....r......',
+      '.D........D.',
+      'D...........',
+    ],
+  }),
+  parseVoyage({
+    id: 12,
+    name: 'Grand Ledger',
+    hint: 'The grand tour: five ports, reef teeth on every leg, wind toward the south. North legs are beats — the chart rewards a planned order.',
+    accent: '#5d4a7a',
+    par: 26, // certified by solveVoyage (see tests)
+    budget: 30, // par+4
+    parTime: 540,
+    parScore: 3900,
+    windDir: 'S',
+    startHeading: 'NE',
+    weather: { schedule: [{ turn: 0, windDir: 'S' }], storms: [] },
+    markets: {
+      '5,4': { grain: { buy: 4, sell: 3 }, timber: { buy: 11, sell: 9 }, spice: { buy: 18, sell: 14 } },
+      '11,0': { grain: { buy: 9, sell: 8 }, timber: { buy: 6, sell: 5 }, spice: { buy: 15, sell: 12 } },
+      '1,1': { grain: { buy: 3, sell: 2 }, timber: { buy: 13, sell: 11 }, spice: { buy: 21, sell: 17 } },
+      '10,1': { grain: { buy: 7, sell: 6 }, timber: { buy: 8, sell: 6 }, spice: { buy: 16, sell: 13 } },
+      '1,7': { grain: { buy: 6, sell: 5 }, timber: { buy: 5, sell: 4 }, spice: { buy: 24, sell: 19 } },
+      '10,7': { grain: { buy: 8, sell: 7 }, timber: { buy: 10, sell: 8 }, spice: { buy: 14, sell: 11 } },
+    },
+    grid: [
+      '...........D',
+      '.D........D.',
+      '...r.#..r...',
+      '....r..r....',
+      '..r..H...r..',
+      '....r..r....',
+      '...r.#..r...',
+      '.D........D.',
       '............',
     ],
   }),

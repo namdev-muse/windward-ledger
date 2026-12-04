@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.1 — presentation layer: Three.js rendering,
+// Windward Ledger v0.2.0 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
