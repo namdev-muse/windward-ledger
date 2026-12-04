@@ -1,5 +1,17 @@
 # Windward Ledger — Devlog
 
+## v0.2.0 — M2 voyage craft (2026-12-04)
+
+Twelve voyages, one difficulty curve. M2 expands the chart from 3 voyages to **12 hand-crafted voyages** with solver-certified pars in a strictly increasing sequence — 7, 9, 11, 14, 17, 18, 19, 20, 21, 22, 23, 26 turns — so each voyage is provably a longer sail than the last, with no cliff (largest step +3). Every voyage has its own identity: layout, port count (1 → 5), wind (all eight compass directions appear), and the sailing problem it teaches — downwind run, upwind beat, reef slalom, iron-wind beat, reef-wall gaps, crosswind island work, quartering sea, long beat, harbour-order planning, and the five-port Grand Ledger finale.
+
+**Voyage 1 retuned:** the M1 teaching run (par 13) was longer than Voyage 2 (par 9), which broke the difficulty curve. Voyage 1 now sails a shorter two-port downwind run (par 7, budget 10) — same lesson (sail + tack at first contact, never into the wind on the intended route), still impossible to fluke: random tack/sail clears 0/50, straight-line never-tack fails. Existing saves still load; best scores on Voyage 1 carry over (par score unchanged at 2300).
+
+**M4 seeds planted:** every port on all 12 voyages carries buy/sell prices for grain, timber and spice with real spreads (buy-low/sell-high routes exist on every chart); reef gates and upwind legs mark the routes that veering winds and storm timing will later reward. Trading and weather stay locked behind the "?" chart slots until M4.
+
+**Tests:** smoke 255/255 (incl. new gates: pars strictly increase, no voyage starts in irons); bot all gates on all 12 (solver clears at par via public tack/sail; random 0/50 everywhere; straight-line fails everywhere; no-input never clears). Headless render check + size sweep + live FUN playtest results in the milestone log.
+
+**Next:** M3 — feel & juice (full feedback tier per event, HUD readout, music lift).
+
 ## v0.1.1 — M1 core (local build, 2026-12-04)
 
 Game #25 in the sprint chain, chained by the Tidebound Foundry finale. A 3D tacking-and-trading voyage puzzle with Three.js: one readable verb — **sail**. Tack the bow in discrete 45° taps (8 headings, free), sail one cell per turn, read the fixed wind, and make every delivery before the turn budget runs out. Sailing exactly into the wind is *in irons*: no movement, turn spent, reason named. Reefs, islands and the chart edge deny by name too. No route preview, no arrival oracle — the heading arrow and the sail's fill are feedback, not prediction.
