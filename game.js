@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.5 — presentation layer: Three.js rendering,
+// Windward Ledger v0.3.0 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
@@ -159,6 +159,11 @@ function scheduleMusic() {
   if (lift >= 1 && stepIdx % 2 === 1) {
     const n = MUSIC_SCALE[(musicStep * 3 + 2) % MUSIC_SCALE.length];
     tone(root * 4 * Math.pow(2, n / 12), 0.4, 'sine', 0.02 + lift * 0.008);
+  }
+  // Deeper lift (M3): from the second delivery a low keel note
+  // grounds the tune, so progress is heard as well as counted.
+  if (lift >= 2 && stepIdx % 4 === 0) {
+    tone(root / 2, 1.6, 'sine', 0.05);
   }
   musicStep++;
 }
@@ -817,6 +822,8 @@ function feelInfo() {
     fxCounts: { ...state.fxCounts },
     ripplesSpawned: state.ripplesSpawned,
     headingArrowVisible: !!(headingArrow && headingArrow.visible),
+    animKind: state.anim ? state.anim.kind : '',
+    animK: state.anim ? clamp(state.anim.t / state.anim.dur, 0, 1) : -1,
     cellHighlightVisible: !!(cellHighlight && cellHighlight.visible),
     positionCell: sim ? cellName(sim.x, sim.z) : '',
     sailFill: sailMesh ? sailMesh.scale.x : 0,
@@ -848,9 +855,14 @@ function syncBoatVisual(t, snap = false) {
   let bx = wx(sim.x);
   let bz = wz(sim.z);
   let yaw = headingYaw(sim.heading);
+  let animK = -1;
+  let animKind = '';
+  let tackSwing = 0;
   if (state.anim && !snap) {
     const a = state.anim;
     const k = clamp(a.t / a.dur, 0, 1);
+    animK = k;
+    animKind = a.kind;
     const ease = 1 - Math.pow(1 - k, 3);
     bx = a.from.x + (a.to.x - a.from.x) * ease;
     bz = a.from.z + (a.to.z - a.from.z) * ease;
@@ -858,18 +870,40 @@ function syncBoatVisual(t, snap = false) {
     while (dy > Math.PI) dy -= Math.PI * 2;
     while (dy < -Math.PI) dy += Math.PI * 2;
     yaw = a.from.yaw + dy * ease;
+    tackSwing = Math.sign(dy) || 0;
     if (a.kind === 'denied') {
-      bx += Math.sin(k * Math.PI * 5) * 0.05 * (1 - k);
+      // Denied-sail lunge (M3): the boat surges a quarter-cell toward
+      // the square it tried to enter, then recoils — a post-action
+      // cue that names what blocked it by motion, never an oracle
+      // (it fires only after the turn is spent). In irons the same
+      // surge reads as a stall: effort, no way made.
+      const fx = Math.sin(yaw);
+      const fz = Math.cos(yaw);
+      const lunge = Math.sin(k * Math.PI) * 0.22;
+      bx += fx * lunge;
+      bz += fz * lunge;
+      bx += Math.sin(k * Math.PI * 5) * 0.03 * (1 - k);
     }
   }
   const bob = Math.sin(t * 1.7) * 0.03;
   boatGroup.position.set(bx, bob, bz);
   boatGroup.rotation.y = yaw;
   const point = pointOfSail(sim.heading, sim.windDir);
-  boatGroup.rotation.z = heelFor(point) + Math.sin(t * 1.3) * 0.015;
+  // Dynamic heel (M3): the hull heels into a sail and swings through
+  // a tack, then settles — motion, not a static lean.
+  let dynHeel = 0;
+  if (animK >= 0 && animKind === 'sail') dynHeel = Math.sin(animK * Math.PI) * 0.09;
+  else if (animK >= 0 && animKind === 'tack') dynHeel = Math.sin(animK * Math.PI) * 0.13 * tackSwing;
+  else if (animK >= 0 && animKind === 'denied') dynHeel = Math.sin(animK * Math.PI) * 0.05;
+  boatGroup.rotation.z = heelFor(point) + dynHeel + Math.sin(t * 1.3) * 0.015;
   if (sailMesh) {
     sailMesh.scale.x = sailFillFor(point);
-    sailMesh.rotation.y = Math.PI / 2 + (point === 'in-irons' ? Math.sin(t * 14) * 0.22 : Math.sin(t * 2.1) * 0.04);
+    // Sail flutter burst while the boat is working (tack/sail anim):
+    // canvas shivers as it fills, then steadies (M3 feel).
+    const working = animK >= 0 && (animKind === 'tack' || animKind === 'sail')
+      ? Math.sin(t * 18) * 0.12 * (1 - animK)
+      : 0;
+    sailMesh.rotation.y = Math.PI / 2 + (point === 'in-irons' ? Math.sin(t * 14) * 0.22 : Math.sin(t * 2.1) * 0.04) + working;
   }
   if (headingArrow) headingArrow.visible = state.phase === 'playing' && sim.phase === 'sailing';
   const cellRing = boatGroup.userData.cellRing;
@@ -1064,14 +1098,21 @@ function doSail() {
   if (out === 'ok') {
     state.lastDenied = 'none';
     startAnim('sail', before, snapshot(sim), 0.5);
+    // Wake trail (M3): a ripple where the boat pushed off as well as
+    // where it arrives, so the sail reads as motion through water.
+    spawnRipple(wx(before.x), wz(before.z));
     spawnRipple(wx(sim.x), wz(sim.z));
     feedback('sail', { x: wx(sim.x), y: 0.3, z: wz(sim.z) });
     if (deliveriesMade(sim) > madeBefore) {
       feedback('delivery', { x: wx(sim.x), y: 0.8, z: wz(sim.z) }, `+${SCORE.delivery} DELIVERED`);
       spawnRipple(wx(sim.x), wz(sim.z));
       pulseEl($('hud-deliveries'));
+      pulseEl($('hud-score'));
       toast(`Delivery made! ${deliveriesMade(sim)}/${sim.voyage.deliveries.length}`, 1.8);
     }
+    // Low-turns warning pulse (M3): the turns readout throbs as the
+    // budget runs out — current-run state only, never advice.
+    if (sim.phase === 'sailing' && turnsLeft(sim) <= 3) pulseEl($('hud-turns-count'));
   } else {
     state.lastDenied = out;
     startAnim('denied', before, snapshot(sim), 0.3);
@@ -1218,7 +1259,7 @@ function updateDemo(dt) {
   if (action.type === 'tack') simTack(sim, action.dir); else simSail(sim);
   state.demoStep++;
   startAnim(action.type === 'tack' ? 'tack' : 'sail', before, snapshot(sim), action.type === 'tack' ? 0.28 : 0.5);
-  if (action.type === 'sail') spawnRipple(wx(sim.x), wz(sim.z));
+  if (action.type === 'sail') { spawnRipple(wx(before.x), wz(before.z)); spawnRipple(wx(sim.x), wz(sim.z)); }
   sim.events.length = 0;
 }
 function updateAutopilot(dt) {
