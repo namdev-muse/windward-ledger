@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.3 — size sweep screenshots.
+// Windward Ledger v0.2.4 — size sweep screenshots.
 // Serves the game dir over local HTTP and captures the menu + gameplay
 // at 1280x720, 2560x1080 and 1080x2340 (portrait), plus voyage-2,
 // voyage-3 (late-game) framing and a fail-state (in irons) shot. Inspect
