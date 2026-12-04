@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.0 — bot harness (anti-slop gates).
+// Windward Ledger v0.1.1 — bot harness (anti-slop gates).
 // Run: node tests/bot.js
 //
 // Gates:

@@ -1,4 +1,4 @@
-// Windward Ledger v0.1.0 — smoke tests for the pure sim (physics.js).
+// Windward Ledger v0.1.1 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, GRID_W, GRID_D, CELL, HEADINGS, HEADING_VEC,
@@ -21,7 +21,7 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Windward Ledger ' + VERSION);
-check('version is 0.1.0', VERSION === '0.1.0', VERSION);
+check('version is 0.1.1', VERSION === '0.1.1', VERSION);
 check('3 voyages defined (M1)', VOYAGES.length === 3);
 check('voyage ids run 1..3 in order', VOYAGES.every((v, i) => v.id === i + 1),
   VOYAGES.map((v) => v.id).join(','));
