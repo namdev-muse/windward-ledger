@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.1 — presentation layer: Three.js rendering,
+// Windward Ledger v0.2.2 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
@@ -439,12 +439,15 @@ function makeBoat() {
   headingArrow.position.y = 0.22;
   group.add(headingArrow);
   // Cell ring: marks the boat's current chart cell (feedback, not a route).
+  // Outer radius clears the hull so the ring peeks out on dock cells, and
+  // it floats above dock height (dock top ~0.16) — v0.2.2 M2 playtest fix:
+  // at 0.53/y0.06 the ring hid under the hull and inside the dock box.
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.4, 0.53, 32),
+    new THREE.RingGeometry(0.54, 0.68, 32),
     new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: 0.95, side: THREE.DoubleSide }),
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.06;
+  ring.position.y = 0.2;
   group.add(ring);
   group.userData.cellRing = ring;
   // Mast pennant: lamp-amber flag so the boat reads on every heading,
@@ -521,12 +524,15 @@ function makePort(x, z, isHome, index) {
     flag.position.set(0.46, 0.95, -0.28);
     group.add(flag);
   }
+  // Port ring: wider than the dock (half-size 0.43) and above its top
+  // (~0.16) so it reads from the tilted camera — v0.2.2 M2 playtest fix
+  // (at 0.42-0.5/y0.04 it sat mostly inside the dock box).
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.42, 0.5, 24),
-    new THREE.MeshBasicMaterial({ color: 0xe8d9b0, transparent: true, opacity: 0.55 }),
+    new THREE.RingGeometry(0.5, 0.62, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: 0.8 }),
   );
   ring.rotation.x = -Math.PI / 2;
-  ring.position.y = 0.04;
+  ring.position.y = 0.18;
   group.add(ring);
   group.position.set(wx(x), 0, wz(z));
   if (!isHome) portMeshes.push({ x, z, index, lampMat, ring });
@@ -797,8 +803,10 @@ function syncBoatVisual(t, snap = false) {
   for (const p of portMeshes) {
     const made = sim.delivered.has(p.index);
     p.lampMat.emissiveIntensity = made ? 2.4 : 1.1;
-    p.ring.material.opacity = made ? 0.95 : 0.55;
-    p.ring.material.color.setHex(made ? 0x9fc4b8 : 0xe8d9b0);
+    // Undelivered ports pulse lamp-amber so the target cell reads at a
+    // glance (state feedback only — no next-port guidance, oracle rule).
+    p.ring.material.opacity = made ? 0.95 : 0.7 + Math.sin(t * 3) * 0.25;
+    p.ring.material.color.setHex(made ? 0x9fc4b8 : 0xffc46b);
   }
 }
 function finishAnim() {

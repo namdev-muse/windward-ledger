@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.1 — pure simulation core (no DOM, no Three.js).
+// Windward Ledger v0.2.2 — pure simulation core (no DOM, no Three.js).
 //
 // A 3D tacking-and-trading voyage puzzle: a small sailing boat on a
 // 12x9 sea of open water, reefs, islands, a home port and delivery
@@ -45,7 +45,7 @@
 // N, NE, E, SE, S, SW, W, NW. Wind direction uses the same names
 // and means "blowing toward" that heading.
 
-export const VERSION = '0.2.1';
+export const VERSION = '0.2.2';
 
 // ---------------------------------------------------------------- helpers
 export function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
@@ -478,33 +478,33 @@ export const VOYAGES = [
   parseVoyage({
     id: 12,
     name: 'Grand Ledger',
-    hint: 'The grand tour: five ports, reef teeth on every leg, wind toward the south. North legs are beats — the chart rewards a planned order.',
+    hint: 'The grand tour: five ports — four corners and the mid-chart harbour — from the southern home dock. Wind toward the south, so north legs are beats; work south-to-north and mind the mid-chart reefs.',
     accent: '#5d4a7a',
-    par: 26, // certified by solveVoyage (see tests)
-    budget: 30, // par+4
+    par: 25, // certified by solveVoyage (see tests); softened in v0.2.2 (M2 playtest: reef cul-de-sacs + northmost-row port removed, home moved to the southern dock for a clean south-to-north tour)
+    budget: 29, // par+4
     parTime: 540,
     parScore: 3900,
     windDir: 'S',
     startHeading: 'NE',
     weather: { schedule: [{ turn: 0, windDir: 'S' }], storms: [] },
     markets: {
-      '5,4': { grain: { buy: 4, sell: 3 }, timber: { buy: 11, sell: 9 }, spice: { buy: 18, sell: 14 } },
-      '11,0': { grain: { buy: 9, sell: 8 }, timber: { buy: 6, sell: 5 }, spice: { buy: 15, sell: 12 } },
+      '5,8': { grain: { buy: 4, sell: 3 }, timber: { buy: 11, sell: 9 }, spice: { buy: 18, sell: 14 } },
       '1,1': { grain: { buy: 3, sell: 2 }, timber: { buy: 13, sell: 11 }, spice: { buy: 21, sell: 17 } },
       '10,1': { grain: { buy: 7, sell: 6 }, timber: { buy: 8, sell: 6 }, spice: { buy: 16, sell: 13 } },
+      '5,4': { grain: { buy: 9, sell: 8 }, timber: { buy: 6, sell: 5 }, spice: { buy: 15, sell: 12 } },
       '1,7': { grain: { buy: 6, sell: 5 }, timber: { buy: 5, sell: 4 }, spice: { buy: 24, sell: 19 } },
       '10,7': { grain: { buy: 8, sell: 7 }, timber: { buy: 10, sell: 8 }, spice: { buy: 14, sell: 11 } },
     },
     grid: [
-      '...........D',
-      '.D........D.',
-      '...r.#..r...',
-      '....r..r....',
-      '..r..H...r..',
-      '....r..r....',
-      '...r.#..r...',
-      '.D........D.',
       '............',
+      '.D........D.',
+      '...r.#..r...',
+      '............',
+      '.....D......',
+      '............',
+      '...r.#..r...',
+      '.D........D.',
+      '.....H......',
     ],
   }),
 ];
