@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.0 — headless browser render check.
+// Windward Ledger v0.2.1 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE 3D demo (a solver route sails
@@ -140,7 +140,7 @@ try {
   const page = await newPage(context, 'menu');
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => window.__ledger, null, { timeout: 30000 });
-  check('hook version is 0.2.0', await page.evaluate(() => window.__ledger.version === '0.2.0'),
+  check('hook version is 0.2.1', await page.evaluate(() => window.__ledger.version === '0.2.1'),
     await page.evaluate(() => window.__ledger.version));
   await page.waitForTimeout(1500);
   const menuText = await page.evaluate(() => document.body.innerText);
