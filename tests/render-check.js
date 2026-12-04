@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.1 — headless browser render check.
+// Windward Ledger v0.2.2 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE 3D demo (a solver route sails
@@ -140,7 +140,7 @@ try {
   const page = await newPage(context, 'menu');
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => window.__ledger, null, { timeout: 30000 });
-  check('hook version is 0.2.1', await page.evaluate(() => window.__ledger.version === '0.2.1'),
+  check('hook version is 0.2.2', await page.evaluate(() => window.__ledger.version === '0.2.2'),
     await page.evaluate(() => window.__ledger.version));
   await page.waitForTimeout(1500);
   const menuText = await page.evaluate(() => document.body.innerText);
@@ -157,9 +157,9 @@ try {
   check('no version text on the player-facing menu', !/v0\.\d+\.\d+|0\.\d+\.\d+/.test(menuText), menuText.slice(0, 200));
   check('no engine text on the player-facing menu', !/three\.js|canvas 2d|webgl/i.test(menuText));
   check('menu lists 12 voyages', await page.evaluate(() => window.__ledger.voyages().length === 12));
-  check('voyage pars strictly increase 7..26 with budgets par+3/par+4', await page.evaluate(() => {
+  check('voyage pars strictly increase 7..25 with budgets par+3/par+4', await page.evaluate(() => {
     const vs = window.__ledger.voyages();
-    return vs.map((v) => v.par).join(',') === '7,9,11,14,17,18,19,20,21,22,23,26' &&
+    return vs.map((v) => v.par).join(',') === '7,9,11,14,17,18,19,20,21,22,23,25' &&
       vs.map((v) => v.budget - v.par).join(',') === '3,3,4,4,4,4,4,4,4,4,4,4';
   }), await page.evaluate(() => JSON.stringify(window.__ledger.voyages().map((v) => [v.par, v.budget]))));
   const demo1 = await page.evaluate(() => window.__ledger.info());
@@ -227,6 +227,19 @@ try {
     const i = window.__ledger.info();
     return i.turnsUsed === 1 && i.x === 1 && i.z === 4;
   }), await page.evaluate(() => JSON.stringify(window.__ledger.info())));
+  // Denial text is persistent on the chart panel, then clears on the next
+  // successful sail (M2 playtest claim checked 2026-12-04 — no stale text).
+  check('denial reason persists on the chart panel (wind-denial)', await page.evaluate(() =>
+    document.getElementById('wind-denial').textContent.includes('In irons')),
+    await page.evaluate(() => document.getElementById('wind-denial').textContent));
+  await page.click('#btn-tack-right'); // W -> NW, off the wind
+  await page.waitForTimeout(150);
+  await page.click('#btn-sail');
+  await page.waitForTimeout(200);
+  check('successful sail clears the denial text (no stale wind-denial)', await page.evaluate(() => {
+    const i = window.__ledger.info();
+    return i.lastDenied === 'none' && document.getElementById('wind-denial').textContent === '' && i.turnsUsed === 2;
+  }), await page.evaluate(() => window.__ledger.info().lastDenied + ' / ' + document.getElementById('wind-denial').textContent));
   // Locked slot names its lock too.
   await page.click('#slot-cargo');
   await page.waitForTimeout(150);
