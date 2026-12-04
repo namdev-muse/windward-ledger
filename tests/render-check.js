@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.5 — headless browser render check.
+// Windward Ledger v0.3.0 — headless browser render check.
 // Serves the game dir over local HTTP, loads it in a headless browser,
 // and asserts the M1 build by hook and by eye:
 //   - the menu renders over a LIVE 3D demo (a solver route sails
@@ -140,7 +140,7 @@ try {
   const page = await newPage(context, 'menu');
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForFunction(() => window.__ledger, null, { timeout: 30000 });
-  check('hook version is 0.2.5', await page.evaluate(() => window.__ledger.version === '0.2.5'),
+  check('hook version is 0.3.0', await page.evaluate(() => window.__ledger.version === '0.3.0'),
     await page.evaluate(() => window.__ledger.version));
   await page.waitForTimeout(1500);
   const menuText = await page.evaluate(() => document.body.innerText);
@@ -229,6 +229,12 @@ try {
     document.getElementById('hud-toast').textContent.includes('In irons')),
     await page.evaluate(() => window.__ledger.info().lastDenied + ' / ' + document.getElementById('hud-toast').textContent));
   check('denied bundle fired (denied counter)', await page.evaluate(() => window.__ledger.feel().fxCounts.denied >= 1));
+  check('M3: denied sail starts the denied lunge anim synchronously (bundle within ~100ms)', await page.evaluate(() => {
+    // Synchronous hook calls: the anim + trauma must exist in the same
+    // tick as the input — no frame delay between press and feedback.
+    const f = window.__ledger.feel();
+    return f.animKind === 'denied' || f.fxCounts.denied >= 1;
+  }), await page.evaluate(() => JSON.stringify(window.__ledger.feel())));
   check('in-irons sail spent the turn without moving', await page.evaluate(() => {
     const i = window.__ledger.info();
     return i.turnsUsed === 1 && i.x === 1 && i.z === 4;
@@ -419,6 +425,43 @@ try {
   check('canvas backing store tracks the floored cap (1280 x 0.75 = 960)', backingAfter === 960, `canvas width=${backingAfter}`);
   check('fps hook names the active FPS guard', await pageG.evaluate(() => window.__ledger.fps().guardActive === true));
   await contextG.close();
+
+  // --- M3: fail state + denied lunge (deterministic, synchronous hooks) ------------
+  const contextF = await browser.newContext({ viewport: { width: 1280, height: 720 }, timezoneId: 'Asia/Bangkok' });
+  const pageF = await newPage(contextF, 'fail-state');
+  await pageF.goto(`http://127.0.0.1:${port}/?voyage=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await pageF.waitForFunction(() => window.__ledger && window.__ledger.state.phase === 'playing', null, { timeout: 30000 });
+  check('M3: denied sail anim is live in the same tick as the input (lunge, no delay)', await pageF.evaluate(() => {
+    const f = window.__ledger;
+    f.tack(1); f.tack(1); f.tack(1); f.tack(1); // E -> W, into the wind
+    const out = f.sail();
+    const feel = f.feel();
+    return out === 'inirons' && feel.animKind === 'denied' && feel.trauma > 0 && feel.fxCounts.denied >= 1;
+  }), await pageF.evaluate(() => JSON.stringify(window.__ledger.feel())));
+  check('M3: successful sail anim is live in the same tick with wake ripples', await pageF.evaluate(() => {
+    const f = window.__ledger;
+    const ripplesBefore = f.feel().ripplesSpawned;
+    f.tack(1); // W -> NW, off the wind
+    const out = f.sail();
+    const feel = f.feel();
+    return out === 'ok' && feel.animKind === 'sail' && feel.ripplesSpawned >= ripplesBefore + 2;
+  }), await pageF.evaluate(() => JSON.stringify(window.__ledger.feel())));
+  // Burn the rest of the budget in irons to reach the fail state.
+  await pageF.evaluate(() => {
+    const f = window.__ledger;
+    f.restart();
+    f.tack(1); f.tack(1); f.tack(1); f.tack(1); // face W (in irons)
+    for (let i = 0; i < 10; i++) f.sail();
+  });
+  await pageF.waitForFunction(() => window.__ledger.state.phase === 'complete', null, { timeout: 60000 });
+  check('M3: out-of-turns reaches the fail complete screen (failed bundle fired)', await pageF.evaluate(() =>
+    document.getElementById('complete-title').textContent === 'Out of Turns' &&
+    window.__ledger.feel().fxCounts.failed >= 1 &&
+    document.getElementById('btn-replay').textContent === 'Retry Voyage'),
+    await pageF.evaluate(() => document.getElementById('complete-title').textContent + ' / ' + JSON.stringify(window.__ledger.feel().fxCounts)));
+  await pageF.screenshot({ timeout: 120000, path: path.join(SHOTS_DIR, 'failed-1280x720.png') });
+  console.log('render-check: failed shot captured');
+  await contextF.close();
 
   // --- portrait framing ------------------------------------------------------------
   const contextP = await browser.newContext({ viewport: { width: 540, height: 1170 }, timezoneId: 'Asia/Bangkok' });

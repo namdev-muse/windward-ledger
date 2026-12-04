@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.5 — size sweep screenshots.
+// Windward Ledger v0.3.0 — size sweep screenshots.
 // Serves the game dir over local HTTP and captures the menu + gameplay
 // at 1280x720, 2560x1080 and 1080x2340 (portrait), plus voyage-2,
 // voyage-3 (late-game) framing and a fail-state (in irons) shot. Inspect
@@ -193,6 +193,50 @@ try {
     await page.waitForTimeout(250);
     await page.screenshot({ path: path.join(SHOTS_DIR, 'fail-inirons-1280x720.png'), timeout: 120000 });
     console.log('screenshots: fail-inirons-1280x720.png saved');
+    await context.close();
+  }
+  // M3 motion sequence: sail tween + denied lunge, frame by frame.
+  // The anim clock is pinned via the exposed state so each capture
+  // lands at a known anticipation -> impact -> aftermath beat even
+  // under swiftshader's slow frames. Inspect by eye: the boat must
+  // travel cell to cell on the sail, and surge-and-recoil (never
+  // enter the blocked square) on the denied sail.
+  {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, timezoneId: 'Asia/Bangkok', hasTouch: true });
+    const page = await context.newPage();
+    page.on('console', (msg) => { if (msg.type() === 'error') errors.push('motion console: ' + msg.text()); });
+    page.on('pageerror', (err) => errors.push('motion pageerror: ' + String(err)));
+    await routeThree(page, cached);
+    await page.goto(`http://127.0.0.1:${port}/?voyage=1`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+    await page.waitForFunction(() => window.__ledger && window.__ledger.state.phase === 'playing', null, { timeout: 30000 });
+    // Sail sequence: E from home B5 toward C5. The anim duration is
+    // stretched to 10s and t pinned by fraction, so the render loop
+    // cannot finish the tween during swiftshader screenshot latency
+    // (first attempt: every frame landed at rest on the destination).
+    await page.evaluate(() => { window.__ledger.sail(); });
+    for (const [tag, frac] of [['sail-0', 0.05], ['sail-1', 0.35], ['sail-2', 0.65], ['sail-3', 0.92]]) {
+      await page.evaluate((f) => {
+        const a = window.__ledger.state.anim;
+        if (a) { a.dur = 10; a.t = f * 10; }
+      }, frac);
+      await page.screenshot({ path: path.join(SHOTS_DIR, `motion-${tag}-1280x720.png`), timeout: 120000 });
+      console.log(`screenshots: motion-${tag}-1280x720.png saved`);
+    }
+    // Denied sequence: face W (in irons), sail, capture the lunge peak.
+    await page.evaluate(() => {
+      const f = window.__ledger;
+      f.restart();
+      f.tack(1); f.tack(1); f.tack(1); f.tack(1);
+      f.sail();
+    });
+    for (const [tag, frac] of [['denied-0', 0.08], ['denied-1', 0.5], ['denied-2', 0.9]]) {
+      await page.evaluate((f) => {
+        const a = window.__ledger.state.anim;
+        if (a) { a.dur = 10; a.t = f * 10; }
+      }, frac);
+      await page.screenshot({ path: path.join(SHOTS_DIR, `motion-${tag}-1280x720.png`), timeout: 120000 });
+      console.log(`screenshots: motion-${tag}-1280x720.png saved`);
+    }
     await context.close();
   }
   fs.mkdirSync(DOCS_DIR, { recursive: true });

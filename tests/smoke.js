@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.5 — smoke tests for the pure sim (physics.js).
+// Windward Ledger v0.3.0 — smoke tests for the pure sim (physics.js).
 // Run: node tests/smoke.js
 import {
   VERSION, GRID_W, GRID_D, CELL, HEADINGS, HEADING_VEC,
@@ -21,7 +21,7 @@ function check(name, cond, extra) {
 }
 
 console.log('smoke: Windward Ledger ' + VERSION);
-check('version is 0.2.5', VERSION === '0.2.5', VERSION);
+check('version is 0.3.0', VERSION === '0.3.0', VERSION);
 check('12 voyages defined (M2)', VOYAGES.length === 12);
 check('voyage ids run 1..12 in order', VOYAGES.every((v, i) => v.id === i + 1),
   VOYAGES.map((v) => v.id).join(','));
@@ -360,6 +360,8 @@ check('in irons only exactly opposite the wind',
     }));
   check('delivery/clear bundles spawn real particles',
     ['delivery', 'clear'].every((k) => FEEDBACK[k].particles >= 20));
+  check('M3: no dead event — tack/sail/denied/restart/failed all spawn particles + sound',
+    ['tack', 'sail', 'denied', 'restart', 'failed'].every((k) => FEEDBACK[k].particles > 0 && FEEDBACK[k].sfx.length > 0));
 }
 
 console.log(`smoke: ${passed}/${passed + failed} passed`);
