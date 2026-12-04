@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.2 — presentation layer: Three.js rendering,
+// Windward Ledger v0.2.3 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
@@ -312,10 +312,18 @@ function makeWaterTexture() {
       g.fillStyle = grad;
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
     }
-    // Chart grid: one square per sea cell over the play area.
-    const marginX = w * 0.09; const marginY = h * 0.1;
-    const cw = (w - marginX * 2) / GRID_W;
-    const ch = (h - marginY * 2) / GRID_D;
+    // Chart grid: one square per sea cell, aligned EXACTLY to the true
+    // cells. The water plane is 15.5 x 11.5 world units centred on the
+    // origin; cell (0,0) spans x -6..-5, z -4.5..-3.5 (wx/wz spacing 1).
+    // In canvas fractions: west edge of cell 0 at 1.75/15.5, cell width
+    // 1/15.5; north edge of row 0 at 1.25/11.5, cell height 1/11.5
+    // (canvas top = north after the plane's -90° X rotation, flipY on).
+    // v0.2.3 fix: the old 9%/10% margins made texture cells 1.059 world
+    // units wide, drifting gridlines ±0.35 cell from true boundaries at
+    // the east/west edges — players counting squares landed off-cell.
+    const marginX = w * (1.75 / 15.5); const marginY = h * (1.25 / 11.5);
+    const cw = w / 15.5;
+    const ch = h / 11.5;
     g.strokeStyle = 'rgba(232,217,176,0.45)';
     g.lineWidth = 1.4;
     for (let i = 0; i <= GRID_W; i++) {
@@ -440,7 +448,7 @@ function makeBoat() {
   group.add(headingArrow);
   // Cell ring: marks the boat's current chart cell (feedback, not a route).
   // Outer radius clears the hull so the ring peeks out on dock cells, and
-  // it floats above dock height (dock top ~0.16) — v0.2.2 M2 playtest fix:
+  // it floats above dock height (dock top ~0.16) — v0.2.3 M2 playtest fix:
   // at 0.53/y0.06 the ring hid under the hull and inside the dock box.
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.54, 0.68, 32),
@@ -525,7 +533,7 @@ function makePort(x, z, isHome, index) {
     group.add(flag);
   }
   // Port ring: wider than the dock (half-size 0.43) and above its top
-  // (~0.16) so it reads from the tilted camera — v0.2.2 M2 playtest fix
+  // (~0.16) so it reads from the tilted camera — v0.2.3 M2 playtest fix
   // (at 0.42-0.5/y0.04 it sat mostly inside the dock box).
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.5, 0.62, 24),
@@ -1307,7 +1315,13 @@ function loop(now) {
     $('hud-toast').classList.remove('show');
     state.toastUntil = 0;
   }
-  if (waterTexture) waterTexture.offset.x = (t * 0.004) % 1;
+  // The chart texture must NEVER scroll: its painted grid is the player's
+  // cell reference, aligned to the true cells (see makeWaterTexture).
+  // v0.2.3 fix: a former offset.x drift moved the grid up to ~4 world
+  // units under the fixed ports/reefs within a minute of play and wrapped
+  // it into two partial panels — the root cause of three NO-GO V12
+  // playtests ("ports offset from discs", "chart splits into two pages").
+  // Water life comes from wake ripples + bobbing, not texture scroll.
   syncBoatVisual(t);
   updateParticles(dt);
   updateRipples(dt);
