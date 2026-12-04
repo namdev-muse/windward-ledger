@@ -1,5 +1,9 @@
 # Windward Ledger — Devlog
 
+## v0.2.5 — Exact cell reading (2026-12-04)
+
+The v0.2.4 re-playtest of Voyage 12 was still NO-GO, though its central claims (a hidden port order, diagonal slides, silent denials) were refuted against the shipped sim — deliveries are an unordered set, the sim moves exactly one cell or names the denial. The genuine residual friction was cell reading from a tilted, scaled view: the playtester read the 12×9 chart as 11×6 and miscounted rows. v0.2.5 makes cell reading exact instead of counted: the chart edges are engraved with coordinates (columns A–L west→east, rows 1–9 north→south), a faint checker shading separates adjacent squares, a flat amber 1×1 cell-square tracks the boat's logical cell (grid-aligned, never rotating with the bow, raised above dock height so it reads on port cells), and the chart panel names the current cell in text ("Cell F9"). No sim changes; pars, budgets and saves untouched.
+
 ## v0.2.4 — Cell-reading polish (2026-12-04)
 
 The v0.2.3 re-playtest cleared Voyage 12 (attempt 2, 28/29 turns, Rank B) and confirmed the chart grid is now stable and unified — but still NO-GO on cell reading: the heading arrow overshot its target square by ~2 cells, port/island discs spanned more than one square, and the denial reason vanished from the chart panel the moment the player tacked to respond to it. v0.2.4 shortens the arrow so its tip sits ~1 cell ahead, shrinks port rings and island sand inside their squares, and keeps the denial text on the panel through tacks until the next successful sail. No sim changes.
