@@ -1,5 +1,9 @@
 # Windward Ledger — Devlog
 
+## v0.2.2 — M2 Voyage 12 softening (2026-12-04)
+
+The v0.2.1 re-playtest of Voyage 12 (Grand Ledger) was still NO-GO: port cells merged with the dock visual, the northmost-row port was ambiguous under the tilted camera, and reef cul-de-sacs punished exploration. v0.2.2 rebuilds the finale chart — home moves to the southern dock, the five ports sit at the four corners plus the mid-chart harbour (no northmost-row port, no adjacent ports), and the reef teeth become four mid-chart reefs with two islands that route without trapping. Solver par 25 (budget 29), still strictly increasing over Voyage 11's 23, par score unchanged at 3900 so saves carry over. The boat's cell ring now clears the hull and floats above dock height; undelivered port rings are wider than the dock and pulse lamp-amber. A render-check assertion now proves the denial text clears on the next successful sail (no stale text).
+
 ## v0.2.1 — M2 voyage craft (2026-12-04)
 
 Twelve voyages, one difficulty curve. M2 expands the chart from 3 voyages to **12 hand-crafted voyages** with solver-certified pars in a strictly increasing sequence — 7, 9, 11, 14, 17, 18, 19, 20, 21, 22, 23, 26 turns — so each voyage is provably a longer sail than the last, with no cliff (largest step +3). Every voyage has its own identity: layout, port count (1 → 5), wind (all eight compass directions appear), and the sailing problem it teaches — downwind run, upwind beat, reef slalom, iron-wind beat, reef-wall gaps, crosswind island work, quartering sea, long beat, harbour-order planning, and the five-port Grand Ledger finale.
