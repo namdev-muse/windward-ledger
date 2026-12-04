@@ -1,6 +1,6 @@
 # Windward Ledger — Devlog
 
-## v0.1.0 — M1 core (local build, 2026-12-04)
+## v0.1.1 — M1 core (local build, 2026-12-04)
 
 Game #25 in the sprint chain, chained by the Tidebound Foundry finale. A 3D tacking-and-trading voyage puzzle with Three.js: one readable verb — **sail**. Tack the bow in discrete 45° taps (8 headings, free), sail one cell per turn, read the fixed wind, and make every delivery before the turn budget runs out. Sailing exactly into the wind is *in irons*: no movement, turn spent, reason named. Reefs, islands and the chart edge deny by name too. No route preview, no arrival oracle — the heading arrow and the sail's fill are feedback, not prediction.
 
