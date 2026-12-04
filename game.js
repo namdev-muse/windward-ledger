@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.3 — presentation layer: Three.js rendering,
+// Windward Ledger v0.2.4 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
@@ -436,19 +436,22 @@ function makeBoat() {
   );
   lantern.position.set(0, 0.42, -0.5);
   group.add(lantern);
-  // Heading arrow: shows current heading only (never a route).
+  // Heading arrow: shows current heading only (never a route). Tip sits
+  // ~1 cell ahead so it points at the next square, not beyond it
+  // (v0.2.4: the old tip at ~1.8 cells overshot the target square and
+  // misled cell reading in the M2 playtest).
   headingArrow = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.6), MATS.arrow);
-  shaft.position.z = 1.1;
-  const head = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 4), MATS.arrow);
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.42), MATS.arrow);
+  shaft.position.z = 0.6;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.4, 4), MATS.arrow);
   head.rotation.x = Math.PI / 2;
-  head.position.z = 1.58;
+  head.position.z = 0.95;
   headingArrow.add(shaft, head);
   headingArrow.position.y = 0.22;
   group.add(headingArrow);
   // Cell ring: marks the boat's current chart cell (feedback, not a route).
   // Outer radius clears the hull so the ring peeks out on dock cells, and
-  // it floats above dock height (dock top ~0.16) — v0.2.3 M2 playtest fix:
+  // it floats above dock height (dock top ~0.16) — v0.2.2 M2 playtest fix:
   // at 0.53/y0.06 the ring hid under the hull and inside the dock box.
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.54, 0.68, 32),
@@ -471,7 +474,7 @@ function makeBoat() {
 function makeIsland(x, z, seed) {
   const rng = mulberry32(seed);
   const group = new THREE.Group();
-  const sand = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.55, 0.16, 10), MATS.sand);
+  const sand = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.48, 0.16, 10), MATS.sand);
   sand.position.y = 0.05; sand.receiveShadow = true; sand.castShadow = true;
   group.add(sand);
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.55, 6), MATS.trunk);
@@ -532,11 +535,12 @@ function makePort(x, z, isHome, index) {
     flag.position.set(0.46, 0.95, -0.28);
     group.add(flag);
   }
-  // Port ring: wider than the dock (half-size 0.43) and above its top
-  // (~0.16) so it reads from the tilted camera — v0.2.3 M2 playtest fix
-  // (at 0.42-0.5/y0.04 it sat mostly inside the dock box).
+  // Port ring: above the dock top (~0.16) so it reads from the tilted
+  // camera, but inside the cell square (outer 0.52) so it never overlaps
+  // neighbouring squares — v0.2.4 (the v0.2.2 0.62 ring spanned 1.24
+  // squares and blurred cell reading in the M2 playtest).
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.5, 0.62, 24),
+    new THREE.RingGeometry(0.44, 0.52, 24),
     new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: 0.8 }),
   );
   ring.rotation.x = -Math.PI / 2;
@@ -959,7 +963,9 @@ function doTack(dir) {
   const before = snapshot(sim);
   const out = simTack(sim, dir);
   if (out === 'ok') {
-    state.lastDenied = 'none';
+    // Denial text persists through tacks (v0.2.4): tacking is how the
+    // player responds to a denial, so the reason stays readable until
+    // the next successful sail clears it.
     startAnim('tack', before, snapshot(sim), 0.18);
     feedback('tack', { x: wx(sim.x), y: 0.5, z: wz(sim.z) });
   } else {
