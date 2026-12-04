@@ -1,5 +1,9 @@
 # Windward Ledger — Devlog
 
+## v0.2.4 — Cell-reading polish (2026-12-04)
+
+The v0.2.3 re-playtest cleared Voyage 12 (attempt 2, 28/29 turns, Rank B) and confirmed the chart grid is now stable and unified — but still NO-GO on cell reading: the heading arrow overshot its target square by ~2 cells, port/island discs spanned more than one square, and the denial reason vanished from the chart panel the moment the player tacked to respond to it. v0.2.4 shortens the arrow so its tip sits ~1 cell ahead, shrinks port rings and island sand inside their squares, and keeps the denial text on the panel through tacks until the next successful sail. No sim changes.
+
 ## v0.2.3 — Chart grid alignment fix (2026-12-04)
 
 The v0.2.2 re-playtest of Voyage 12 was still NO-GO, and this time the claims checked out against the code — twice over. First, the painted chart grid in the water texture did not align with the true sea cells: it spanned 82% of the 15.5-unit water plane, making each painted square 1.059 world units wide against true 1.0-unit cells, so gridlines drifted ±0.35 cell at the east/west edges. Second and worse, the render loop scrolled the water texture (`offset.x = (t*0.004)%1`) for a water-drift effect: within a minute the painted grid had slid ~4 world units under the fixed ports and reefs and wrapped into two partial panels — exactly the "ports offset from their discs / chart splits into two pages / boundaries shift between frames" the playtesters reported. Short voyages played quickly (V1, V7) passed because the drift was still small; the long V12 attempts ran into it at full strength. v0.2.3 aligns the texture grid exactly to the cell boundaries (west edge 1.75/15.5, cell 1/15.5; north edge 1.25/11.5, cell 1/11.5) and removes the texture scroll entirely — the chart is the player's cell reference and must never move. No sim changes; pars, budgets and saves untouched.
