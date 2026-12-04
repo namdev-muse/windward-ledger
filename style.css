@@ -228,6 +228,7 @@ body.reduce-flashing .sail-btn.ready { animation: none; }
 .locked-slot:hover, .locked-slot:focus-visible { background: var(--parchment); }
 .locked-slot:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 .chart-note { font-size: 0.72em; color: var(--muted); letter-spacing: 0.08em; }
+.chart-hint { font-size: 0.72em; font-style: italic; color: var(--ink-soft); line-height: 1.35; text-align: center; max-width: 168px; }
 
 /* ---------- sailing controls ---------- */
 #controls {

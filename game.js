@@ -1,4 +1,4 @@
-// Windward Ledger v0.2.0 — presentation layer: Three.js rendering,
+// Windward Ledger v0.2.1 — presentation layer: Three.js rendering,
 // input, audio, game feel and the screen stack. All rules live in
 // physics.js (pure sim); this file only shows them. Identity:
 // bleached canvas, tarred oak, sea-glass green, parchment charts,
@@ -316,7 +316,7 @@ function makeWaterTexture() {
     const marginX = w * 0.09; const marginY = h * 0.1;
     const cw = (w - marginX * 2) / GRID_W;
     const ch = (h - marginY * 2) / GRID_D;
-    g.strokeStyle = 'rgba(232,217,176,0.28)';
+    g.strokeStyle = 'rgba(232,217,176,0.45)';
     g.lineWidth = 1.4;
     for (let i = 0; i <= GRID_W; i++) {
       g.beginPath(); g.moveTo(marginX + i * cw, marginY); g.lineTo(marginX + i * cw, h - marginY); g.stroke();
@@ -324,7 +324,7 @@ function makeWaterTexture() {
     for (let i = 0; i <= GRID_D; i++) {
       g.beginPath(); g.moveTo(marginX, marginY + i * ch); g.lineTo(w - marginX, marginY + i * ch); g.stroke();
     }
-    g.strokeStyle = 'rgba(232,217,176,0.5)';
+    g.strokeStyle = 'rgba(232,217,176,0.7)';
     g.lineWidth = 3;
     g.strokeRect(marginX, marginY, w - marginX * 2, h - marginY * 2);
     // Compass rose watermark, south-west corner of the chart.
@@ -432,20 +432,29 @@ function makeBoat() {
   headingArrow = new THREE.Group();
   const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.06, 0.6), MATS.arrow);
   shaft.position.z = 1.1;
-  const head = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 4), MATS.arrow);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.46, 4), MATS.arrow);
   head.rotation.x = Math.PI / 2;
   head.position.z = 1.58;
   headingArrow.add(shaft, head);
-  headingArrow.position.y = 0.12;
+  headingArrow.position.y = 0.22;
   group.add(headingArrow);
   // Cell ring: marks the boat's current chart cell (feedback, not a route).
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.42, 0.5, 32),
-    new THREE.MeshBasicMaterial({ color: 0xf2e3b8, transparent: true, opacity: 0.85, side: THREE.DoubleSide }),
+    new THREE.RingGeometry(0.4, 0.53, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffc46b, transparent: true, opacity: 0.95, side: THREE.DoubleSide }),
   );
   ring.rotation.x = -Math.PI / 2;
   ring.position.y = 0.06;
   group.add(ring);
+  group.userData.cellRing = ring;
+  // Mast pennant: lamp-amber flag so the boat reads on every heading,
+  // including N/S where the fore-aft sail is edge-on (M2 playtest fix).
+  const pennant = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.34, 0.15),
+    new THREE.MeshStandardMaterial({ color: 0xe0a458, side: THREE.DoubleSide, roughness: 0.8 }),
+  );
+  pennant.position.set(0.19, 1.48, 0.08);
+  group.add(pennant);
   return group;
 }
 function makeIsland(x, z, seed) {
@@ -552,11 +561,12 @@ function buildVoyageScene(voyage) {
   // Distant backdrop islands + clouds (depth only, sitting on the sea).
   const rng = mulberry32(9000 + voyage.id);
   for (let i = 0; i < 4; i++) {
+    const isleH = 1.5 + rng() * 1.1;
     const isle = new THREE.Mesh(
-      new THREE.ConeGeometry(3.2 + rng() * 2.2, 0.7 + rng() * 0.5, 7),
+      new THREE.ConeGeometry(3.2 + rng() * 2.2, isleH, 7),
       new THREE.MeshStandardMaterial({ color: 0x5d8a7d, roughness: 1, flatShading: true }),
     );
-    isle.position.set(-16 + i * 10 + rng() * 3, 0.05, -19 - rng() * 5);
+    isle.position.set(-16 + i * 10 + rng() * 3, isleH / 2 - 0.15, -19 - rng() * 5);
     sceneGroup.add(isle);
   }
   for (let i = 0; i < 5; i++) {
@@ -779,6 +789,11 @@ function syncBoatVisual(t, snap = false) {
     sailMesh.rotation.y = Math.PI / 2 + (point === 'in-irons' ? Math.sin(t * 14) * 0.22 : Math.sin(t * 2.1) * 0.04);
   }
   if (headingArrow) headingArrow.visible = state.phase === 'playing' && sim.phase === 'sailing';
+  const cellRing = boatGroup.userData.cellRing;
+  if (cellRing) {
+    const s = 1 + Math.sin(t * 3) * 0.06;
+    cellRing.scale.set(s, s, 1);
+  }
   for (const p of portMeshes) {
     const made = sim.delivered.has(p.index);
     p.lampMat.emissiveIntensity = made ? 2.4 : 1.1;
@@ -866,6 +881,7 @@ function updateHud() {
   pointEl.classList.toggle('in-irons', point === 'in-irons');
   $('wind-heading').textContent = `Heading ${WIND_NAMES[sim.heading] || sim.heading}`;
   $('wind-denial').textContent = state.lastDenied && state.lastDenied !== 'none' ? (DENIAL_TEXT[state.lastDenied] || '') : '';
+  $('chart-hint').textContent = sim.voyage.hint;
   $('btn-sail').classList.toggle('in-irons', point === 'in-irons');
   $('btn-sail').classList.toggle('ready', sim.phase === 'sailing' && point !== 'in-irons');
 }
